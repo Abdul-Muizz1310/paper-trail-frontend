@@ -9,12 +9,26 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # `next build` verifies its TypeScript setup by resolving the literal path
+      # typescript/lib/typescript.js. TypeScript 7 is the Go rewrite and ships no
+      # such file, so the bump fails as "you do not have the required package(s)
+      # installed" rather than as a version conflict. Next reaches the native
+      # compiler through @typescript/native-preview, not through this major.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # @types/node must track the Node major ci.yml installs (24), not npm
+      # latest: types ahead of the runtime describe APIs that aren't there.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     # react/react-dom and playwright/@playwright/test are each pinned to one
     # version and must be raised together. Ungrouped, dependabot opens a PR per
     # package and lifts half a pair, which fails in a way that never names the
     # cause: a react/react-dom skew breaks every component suite, and a
     # playwright skew reports "No tests found". Exact names, not prefixes, so
-    # "react" cannot sweep in react-is.
+    # "react" cannot sweep in react-is. These lockstep groups deliberately keep
+    # majors: restricting them to minor/patch would send a major back out as one
+    # PR per package, which is the split this grouping exists to prevent.
     groups:
       react:
         patterns:
