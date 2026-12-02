@@ -24,7 +24,7 @@ jobs:
       PAPER_TRAIL_FRONTEND_SIGNING_KEY_PRIVATE: ${{ secrets.PAPER_TRAIL_FRONTEND_SIGNING_KEY_PRIVATE }}
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v5
+      - uses: pnpm/action-setup@v6
         with: { version: 10 }
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: pnpm }
